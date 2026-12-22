@@ -298,19 +298,30 @@ def telegraph_create_page(token: str, issue: Issue) -> str:
 
 # ---------- Telegram ----------
 
-def build_index_text(issue: Issue) -> str:
-    lines = [f"<b>{html.escape(issue.title)}</b>", "", "本期內容："]
-    lines += [f"・{html.escape(s)}" for s in issue.sections if s not in SKIP_IN_INDEX]
-    return "\n".join(lines)
+def card(icon: str, name: str, title: str, body: str) -> str:
+    """訊息版型（三個日報共用同一種樣子）：【日報】圖示 標題／分隔線／內容／🕒 時間。body 須是已跳脫的 HTML。"""
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+    return "\n".join([f"<b>【{name}】{icon} {html.escape(title, quote=False)}</b>", "━" * 10, body.strip(), "",
+                      f"🕒 {now:%m/%d %H:%M}"])
+
+
+def build_index_text(issue: Issue, page_url: str = "") -> str:
+    """索引訊息：章節清單；有全文頁網址時，章節可點並直接跳到該段（Telegraph 以標題文字當錨點）。"""
+    title = re.sub(r"^科技愛好者週刊（(第 \d+ 期)）", r"\1", issue.title)  # 刊名已在【】裡
+    lines = []
+    for i, s in enumerate((s for s in issue.sections if s not in SKIP_IN_INDEX), 1):
+        url = page_url + "#" + urllib.parse.quote(re.sub(r"\s+", "-", s))
+        lines.append(f"{i}. " + (f'<a href="{html.escape(url, quote=True)}">{html.escape(s)}</a>' if page_url else html.escape(s)))
+    return card("📰", "阮一峰週刊", title, "\n".join(lines))
 
 
 def telegram_send_index(bot_token: str, chat_id: str, issue: Issue, page_url: str) -> None:
     params = {
         "chat_id": chat_id,
-        "text": build_index_text(issue),
+        "text": build_index_text(issue, page_url),
         "parse_mode": "HTML",
-        "reply_markup": json.dumps({"inline_keyboard": [[{"text": "閱讀全文", "url": page_url}]]}, ensure_ascii=False),
-        "link_preview_options": json.dumps({"url": page_url, "prefer_large_media": False}),
+        "reply_markup": json.dumps({"inline_keyboard": [[{"text": "📖 看全文", "url": page_url}]]}, ensure_ascii=False),
+        "link_preview_options": json.dumps({"is_disabled": True}),
     }
     raw = _request(f"https://api.telegram.org/bot{bot_token}/sendMessage", data=urllib.parse.urlencode(params).encode(),
                    headers={"Content-Type": "application/x-www-form-urlencoded"}, label="telegram sendMessage")

@@ -1,13 +1,13 @@
 # ruanyf-weekly-tg
 
-把阮一峰《[科技爱好者周刊](https://github.com/ruanyf/weekly)》每期自動轉成**繁體（台灣用語）**，發到 Telegram 頻道。
+把阮一峰《[科技爱好者周刊](https://github.com/ruanyf/weekly)》每期自動轉成**繁體（台灣用語）**，由 bot 私訊發送。
 
 ```
 GitHub Actions（週五 21:17、週六 09:23，台北時間）
   → 偵測 docs/ 內大於 state.json.last_issue 的新期數
   → 抓 Markdown → OpenCC s2twp 簡轉繁（只轉文字節點，網址不動）
   → 建 Telegraph 全文頁（圖片、連結 1:1）
-  → 頻道發索引訊息（標題 + 章節清單 + 「閱讀全文」按鈕）
+  → 發索引訊息（標題 + 章節清單 + 「看全文」按鈕）
   → 成功才把 last_issue 寫回 state.json
 ```
 
@@ -21,10 +21,10 @@ Repo Secrets：
 | 名稱 | 說明 |
 |---|---|
 | `TG_BOT_TOKEN` | BotFather 給的 bot token |
-| `TG_CHAT_ID` | 頻道，如 `@channel_name` 或 `-100…` |
+| `TG_CHAT_ID` | 私訊的 chat id（要先對 bot 按「開始」）；也可填頻道 |
 | `TELEGRAPH_TOKEN` | 以 `python weekly_tg.py --bootstrap-telegraph \| gh secret set TELEGRAPH_TOKEN` 建立 |
 
-Bot 需為頻道管理員並有發佈訊息權限。
+若發到頻道，bot 需為管理員並有發佈訊息權限。
 
 ## 本機開發
 

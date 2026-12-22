@@ -97,7 +97,9 @@ def test_index_text_escapes_and_skips_sections():
     issue = w.parse_issue(5, "# <b>&測试\n\n## 封面图\n\n## 工具\n\n## 往年回顾\n")
     text = w.build_index_text(issue)
     assert "&lt;b&gt;&amp;測試" in text
-    assert "・工具" in text and "封面圖" not in text and "往年回顧" not in text
+    assert text.startswith("<b>【阮一峰週刊】📰 ") and "\n\n🕒 " in text
+    assert '<a href="https://t.ph/x#%E5%B7%A5%E5%85%B7">工具</a>' in w.build_index_text(issue, "https://t.ph/x")
+    assert "1. 工具" in text and "封面圖" not in text and "往年回顧" not in text
 
 
 def test_pick_pending_iterates_all_new_in_order():
